@@ -1,4 +1,4 @@
-const V="huda-v130";const FILES=["./","./index.html","./manifest.json","./icon-c-192.png","./icon-c-512.png","./icon-c-maskable-192.png","./icon-c-maskable-512.png","./logo.svg","./apple-touch-icon-c.png"];
+const V="huda-v131";const FILES=["./","./index.html","./manifest.json","./icon-c-192.png","./icon-c-512.png","./icon-c-maskable-192.png","./icon-c-maskable-512.png","./logo.svg","./apple-touch-icon-c.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=="huda-audio").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // الشبكة أولاً (لتصل التحديثات تلقائيًا) ثم النسخة المحفوظة عند عدم وجود إنترنت
