@@ -551,7 +551,7 @@ body.simple .bar .btn{width:60px;height:60px}body.simple .tools .tool{font-size:
 function out(){if(!s)return;s.classList.add("hide");setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s);s=null},600)}
 if(skip){s.parentNode.removeChild(s);s=null;return}s.addEventListener("click",out);setTimeout(out,3000)})();</script>
 <div class="bgph" id="bgA"></div><div class="bgph" id="bgB"></div>
-<div class="vbadge">v3.19.0</div>
+<div class="vbadge">v3.19.1</div>
 <header>
   <div class="sky" id="sky"></div>
   <div class="brand">
@@ -4368,7 +4368,7 @@ const msheet=$("#msheet"),qsheet=$("#qsheet");
 const openS=s=>{s.classList.add("open");s.setAttribute("aria-hidden","false")}, closeS=s=>{s.classList.remove("open");s.setAttribute("aria-hidden","true")};
 [msheet,qsheet].forEach(s=>s.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeS(s)}));
 $("#moodbtn").onclick=()=>openS(msheet);
-$("#moods").onclick=e=>{const b=e.target.closest(".mood");if(!b)return;const m=MOODS.find(x=>x.k===b.dataset.m);closeS(msheet);
+$("#moods").onclick=e=>{const b=e.target.closest(".mood");if(!b)return;const m=MOODS.find(x=>x.k===b.dataset.m);if(window.__toCards)window.__toCards(msheet);closeS(msheet);
   setFilter("mood:"+m.k);window.tagBase=`${m.i} «${m.t}»`;$("#moodtag").classList.add("show");idx=0;render("next");goCard();};
 $("#moodx").onclick=()=>{setFilter("all");idx=0;render("next")};
 
@@ -4465,7 +4465,7 @@ $("#quizbtn").onclick=()=>{window.__qanyway=0;updScore();askQuiz(list[idx]);open
 
 /* ===== التحديث التلقائي ===== */
 (function(){
-  const APPV="3.19.0";
+  const APPV="3.19.1";
   try{const m=localStorage.getItem("nur_updmsg");if(m){localStorage.removeItem("nur_updmsg");setTimeout(()=>toast("✨ تم تحديث التطبيق تلقائيًا إلى الإصدار "+m),1200)}}catch(e){}
   let pending=null,busy=false;
   const safe=()=>!document.querySelector(".sheet.open")&&!document.querySelector(".card.flipped")&&![...document.querySelectorAll("audio")].some(x=>!x.paused);
@@ -4510,18 +4510,18 @@ $("#notesbtn").onclick=()=>{const N=NOTES(),ids=Object.keys(N).filter(id=>CARDS.
   lopen("📝 دفتر التدبر",ids.length?toAr(ids.length)+" "+(ids.length===1?"خاطرة":"خواطر")+" كتبتها":"خواطرك على البطاقات",
     ids.length?`<div class="lst">${ids.map((id,i)=>{const c=CARDS.find(x=>x.id===id);return `<button class="li" data-i="${i}"><b>${esc(cTitle(c))}</b><span>«${esc(cut(N[id].t,22))}»</span><small>${new Date(N[id].ts).toLocaleDateString("ar-SA-u-ca-gregory-nu-arab",{day:"numeric",month:"long"})} · بطاقة ${toAr(c.n)}</small></button>`}).join("")}</div>`
     :`<div class="inone">لم تكتب تدبّرًا بعد.<br>افتح أي بطاقة واضغط زر ✎ بجانب ♡ لتكتب ما تعلّمته منها.</div>`);
-  $("#lbox").querySelectorAll(".li").forEach(b=>b.onclick=()=>{closeS(lsh);openList(ids,"📝 دفتر التدبر",+b.dataset.i)})};
+  $("#lbox").querySelectorAll(".li").forEach(b=>b.onclick=()=>{window.__toCards&&window.__toCards(lsh);closeS(lsh);openList(ids,"📝 دفتر التدبر",+b.dataset.i)})};
 $("#colsbtn").onclick=function colsView(){const a=COLS();
   lopen("📁 مجموعاتي",a.length?toAr(a.length)+" "+(a.length===1?"مجموعة":"مجموعات"):"رتّب بطاقاتك بأسمائك",
     (a.length?`<div class="lst">${a.map((o,i)=>`<div class="lirow"><button class="li" data-i="${i}"><b>📁 ${esc(o.n)}</b><small>${toAr(o.ids.length)} بطاقة</small></button><button class="lix" data-d="${i}" aria-label="حذف">🗑</button></div>`).join("")}</div>`:`<div class="inone">لا توجد مجموعات بعد.<br>افتح أي بطاقة واضغط زر ✎ بجانب ♡، ثم أنشئ مجموعة مثل «للأولاد» أو «لخطبة الجمعة».</div>`));
-  $("#lbox").querySelectorAll(".li").forEach(b=>b.onclick=()=>{const o=COLS()[+b.dataset.i];if(!o.ids.length){toast("المجموعة فارغة");return}closeS(lsh);openList(o.ids,"📁 "+o.n,0)});
+  $("#lbox").querySelectorAll(".li").forEach(b=>b.onclick=()=>{const o=COLS()[+b.dataset.i];if(!o.ids.length){toast("المجموعة فارغة");return}window.__toCards&&window.__toCards(lsh);closeS(lsh);openList(o.ids,"📁 "+o.n,0)});
   $("#lbox").querySelectorAll(".lix").forEach(b=>b.onclick=()=>{const x=COLS(),o=x[+b.dataset.d];if(!confirm("حذف مجموعة «"+o.n+"»؟ (البطاقات نفسها لا تُحذف)"))return;x.splice(+b.dataset.d,1);store.set("nur_cols",x);colsView()})};
 
 /* ---- أرشيف الورد ---- */
 $("#warcbtn").onclick=()=>{const di=dayIndex(),h=store.get("nur_wirdh",[]).filter(x=>x.d<di).sort((a,b)=>b.d-a.d),all=[{d:di,ids:wirdIds()},...h],rd=new Set(store.get("nur_read",[]));
   lopen("🗓️ أرشيف الورد",all.length>1?"آخر "+toAr(all.length)+" أيام":"يُحفظ ورد كل يوم هنا من اليوم فصاعدًا",
     `<div class="lst">${all.map((w,i)=>{const cs=w.ids.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean),dn=cs.filter(c=>rd.has(c.id)).length;return `<button class="li" data-i="${i}"><b>${i?arDate(w.d):"اليوم — "+arDate(w.d)}</b><span>${cs.map(c=>esc(cut(cTitle(c),5))).join(" · ")}</span><small>${dn>=cs.length?"✓ أتممته":"قرأت "+toAr(dn)+" من "+toAr(cs.length)}</small></button>`}).join("")}</div>${all.length<2?`<div class="pvst">من الغد ستجد هنا ورد كل يوم يمرّ، فإن فاتك يوم رجعت إليه.</div>`:""}`);
-  $("#lbox").querySelectorAll(".li").forEach(b=>b.onclick=()=>{const w=all[+b.dataset.i];closeS(lsh);openList(w.ids,"☀️ ورد "+(+b.dataset.i?arDate(w.d):"اليوم"),0)})};
+  $("#lbox").querySelectorAll(".li").forEach(b=>b.onclick=()=>{const w=all[+b.dataset.i];window.__toCards&&window.__toCards(lsh);closeS(lsh);openList(w.ids,"☀️ ورد "+(+b.dataset.i?arDate(w.d):"اليوم"),0)})};
 
 /* ---- أوسمتي ---- */
 const bestStreak=()=>{const s=[...store.get("nur_days",[])].sort();let b=0,cur=0,prev=null;s.forEach(k=>{const d=new Date(k+"T12:00");cur=(prev&&(d-prev)/864e5<1.5)?cur+1:1;b=Math.max(b,cur);prev=d});return b};
@@ -4674,12 +4674,15 @@ $("#bdgbtn").onclick=()=>{const e=new Set(earned());
 /* ===== زر الرجوع في الموبايل: يغلق النوافذ أولًا بدل الخروج من التطبيق ===== */
 (function(){
   const SHEETS=["#xsheet","#gsheet","#bsheet","#ssheet","#qsheet","#msheet","#isheet","#jsheet","#sheet","#rtsheet","#hzsheet","#pvsheet","#nsheet","#lsheet","#shwsheet","#rdsheet"].map(s=>$(s));
-  let popClosing=false,exitArmed=false,exitTimer=null,moreSh=null,userClose=false;
+  let popClosing=false,exitArmed=false,exitTimer=null,moreSh=null,userClose=false,noPush=false,toCards=null,fromSh=null,fromPrev=null,cardsF=null;
+  /* اختيار من نافذة (ماذا تشعر، دفتر التدبر، مجموعاتي، أرشيف الورد) يفتح بطاقات: الرجوع يعيد النافذة ثم الرئيسية خطوة خطوة */
+  window.__toCards=s=>{toCards={s,f:filter,i:idx}};
   const openSheet=()=>SHEETS.find(s=>s.classList.contains("open"));
   try{history.replaceState({huda:"root"},"",location.href);history.pushState({huda:"home"},"",location.href)}catch(e){}
   const mo=new MutationObserver(ms=>ms.forEach(m=>{const el=m.target,isOpen=el.classList.contains("open"),was=(m.oldValue||"").includes("open");
-    if(isOpen&&!was){if(el.id!=="xsheet"&&Date.now()<(window.__moreT||0)){moreSh=el;window.__moreT=0}try{history.pushState({huda:"sheet"},"",location.href)}catch(e){}}
-    else if(!isOpen&&was){if(el===moreSh){moreSh=null;if(userClose){userClose=false;setTimeout(()=>{if(!openSheet()){const x=$("#xsheet");x.classList.add("open");x.setAttribute("aria-hidden","false")}},popClosing?60:350)}else window.__moreT=Date.now()+900}
+    if(isOpen&&!was){if(noPush){noPush=false;return}if(el.id!=="xsheet"&&Date.now()<(window.__moreT||0)){moreSh=el;window.__moreT=0}try{history.pushState({huda:"sheet"},"",location.href)}catch(e){}}
+    else if(!isOpen&&was){if(toCards&&toCards.s===el){fromSh=el;fromPrev=toCards;toCards=null;cardsF=filter;userClose=false;try{history.pushState({huda:"cards"},"",location.href)}catch(e){}return}
+      if(el===moreSh){moreSh=null;if(userClose){userClose=false;setTimeout(()=>{if(!openSheet()){const x=$("#xsheet");x.classList.add("open");x.setAttribute("aria-hidden","false")}},popClosing?60:350)}else window.__moreT=Date.now()+900}
       userClose=false;if(popClosing)return;if(history.state&&history.state.huda==="sheet")history.back()}}));
   /* ما فُتح من «المزيد» يرجع إليه عند الإغلاق (✕ أو زر الرجوع) خطوة خطوة */
   document.addEventListener("click",e=>{if(e.target.closest(".sheet [data-close],#shx"))userClose=true},true);
@@ -4688,6 +4691,9 @@ $("#bdgbtn").onclick=()=>{const e=new Set(earned());
   window.addEventListener("popstate",e=>{if(window.__goT&&Date.now()-window.__goT<2500&&window.__goF){const g=window.__goF;requestAnimationFrame(()=>g(0));setTimeout(()=>g(0),60);setTimeout(()=>g(0),300)}
          window.__navPop=true;setTimeout(()=>window.__navPop=false,80);
     const st=e.state&&e.state.huda;const s=openSheet();
+    if(!s&&fromSh&&st!=="cards"){const f=fromSh,pv=fromPrev;fromSh=null;fromPrev=null;
+      if(filter===cardsF){try{setFilter(pv.f)}catch(er){setFilter("all")}if(!pv.f.startsWith("mood:"))$("#moodtag").classList.remove("show");idx=Math.max(0,Math.min(pv.i,list.length-1));render("next");
+        window.scrollTo(0,0);noPush=true;f.classList.add("open");f.setAttribute("aria-hidden","false");if(st==="root")try{history.pushState({huda:"sheet"},"",location.href)}catch(er){}return}}
     if(s&&typeof s.__back==="function"&&s.__back()){try{history.pushState({huda:"sheet"},"",location.href)}catch(e){}return}
     if(s){userClose=true;closeSheetEl(s);if(st==="root")try{history.pushState({huda:"home"},"",location.href)}catch(e){}return}
     if(st==="root"){
